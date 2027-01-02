@@ -1,0 +1,17 @@
+name: Идея для Volna
+description: Предложить новую функцию или улучшение
+title: "[Идея] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что сейчас неудобно?
+      description: Расскажите, на каком экране и в какой ситуации.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Как это должно работать?
+    validations:
+      required: true

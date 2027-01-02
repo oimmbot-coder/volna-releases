@@ -1,0 +1,31 @@
+name: Ошибка в Volna
+description: Сообщить о сбое, проблеме со звуком или интерфейсом
+title: "[Ошибка] "
+body:
+  - type: markdown
+    attributes:
+      value: "Сообщение увидят все. Скройте личные данные. Не прикладывайте копии аккаунтов, пароли и токены."
+  - type: input
+    id: version
+    attributes:
+      label: Версия и вариант приложения
+      placeholder: "Например, 1.13.0 Test1 AM"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Модель телефона, Android и оболочка
+      placeholder: "Например, vivo, Android 16, OriginOS 6"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить ошибку?
+      description: Укажите, что нажали, чего ожидали и что произошло. Если есть сообщение об ошибке, приведите его текст.
+    validations:
+      required: true
+  - type: textarea
+    id: sound
+    attributes:
+      label: Если проблема со звуком
+      description: Укажите сервис, способ вывода звука и меняется ли результат при отключении эквалайзера.
