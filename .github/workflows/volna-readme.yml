@@ -1,0 +1,143 @@
+name: Volna README
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/volna-readme.yml']
+  release:
+    types: [published, edited, released, unpublished, deleted]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: volna-readme
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Обновить разделы загрузки и новостей
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYTHON'
+          import os, json, base64, re, html
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from urllib.request import Request, urlopen
+          
+          repo = os.environ["GITHUB_REPOSITORY"]
+          root = "https://github.com/" + repo + "/releases"
+          def api(path, data=None):
+              req = Request("https://api.github.com/repos/" + repo + path,
+                            headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                                     "Accept": "application/vnd.github+json",
+                                     "Content-Type": "application/json"},
+                            data=json.dumps(data).encode() if data else None,
+                            method="PUT" if data else "GET")
+              with urlopen(req, timeout=30) as resp:
+                  return json.load(resp)
+          
+          def channel(r):
+              tag = r["tag_name"]
+              m = re.fullmatch(r"v(0|[1-9]\d{0,2})\.(0|[1-9]\d?)\.(0|[1-9]\d?)(?:-test\.([1-9]\d{0,2})(?:\.([1-9]))?|\.([1-9]))?", tag, re.ASCII)
+              if not m or r["draft"] or not r["published_at"]:
+                  return
+              a,b,c,n,patch,fix = m.groups()
+              if bool(n) != r["prerelease"]:
+                  return
+              if n and int(n) > 100:
+                  return
+              label = tag[1:].replace("-test.", " Test")
+              key = tuple(int(i or 0) for i in (a,b,c,n,patch,fix))
+              return ("Test" if n else "Releases", key, label)
+          
+          def collect():
+              best = {}
+              page = 1
+              while True:
+                  batch = api(f"/releases?per_page=100&page={page}")
+                  for r in batch:
+                      meta = channel(r)
+                      if not meta:
+                          continue
+                      name, key, label = meta
+                      if name in best and key <= best[name][0]:
+                          continue
+                      links = []
+                      for v in ("GL","AM"):
+                          choices = [f"Volna-{v}-{label.replace(' ', '-')}.apk", f"volna-{name.lower()}-{v}.apk"]
+                          files = {f["name"] for f in r["assets"] if f["state"]=="uploaded" and f["size"]>0}
+                          asset = next((f for f in choices if f in files), None)
+                          if not asset:
+                              break
+                          links.append(f"{root}/download/{r['tag_name']}/{asset}")
+                      if len(links)==2:
+                          best[name] = (key,label,r,links)
+                      else:
+                          print("::warning::Пропущен выпуск без полного комплекта APK " + r["tag_name"])
+                  if len(batch)<100:
+                      break
+                  page += 1
+              if set(best) != {"Releases","Test"}:
+                  raise RuntimeError("Нужен хотя бы один полный выпуск каждого канала. README сохранён без изменений.")
+              return best
+          
+          def notes(body,label):
+              lines = (body or "").strip().splitlines()
+              if lines and lines[0].strip(" #🌊*") == "Volna " + label:
+                  lines.pop(0)
+              out = []
+              for line in lines:
+                  s = html.escape(line.strip(), quote=False)
+                  if s.startswith("• "):
+                      s = "- " + s[2:]
+                  out.append(s)
+              return "  \n".join(out).strip() or "Автор пока не добавил описание."
+          
+          def block(text, name, data, pattern):
+              start, stop = "<!-- VOLNA:"+name+" -->", "<!-- /VOLNA:"+name+" -->"
+              if start in text or stop in text:
+                  if text.count(start)!=1 or text.count(stop)!=1 or text.index(start)>text.index(stop):
+                      raise ValueError("Повреждены метки блока " + name)
+                  i,j = text.index(start),text.index(stop)+len(stop)
+              else:
+                  matches = list(re.finditer(pattern,text,re.M))
+                  if len(matches)!=1:
+                      raise ValueError("Не найден исходный блок " + name)
+                  i,j = matches[0].span()
+              return text[:i]+start+"\n\n"+data+"\n\n"+stop+text[j:]
+          
+          def render(text,best):
+              rows = ["| Канал | Дата · МСК | Для большинства устройств | Для OriginOS |",
+                      "| --- | --- | --- | --- |"]
+              sections = ["## Что нового"]
+              for ch,title in (("Releases","🟢 Стабильная версия"),("Test","🟠 Тестовая версия")):
+                  _,label,r,(gl,am) = best[ch]
+                  date = datetime.fromisoformat(r["published_at"].replace("Z","+00:00")).astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y")
+                  url = root+"/tag/"+r["tag_name"]
+                  suffix = " Test" if ch=="Test" else ""
+                  rows.append(f"| [{ch} · {label}]({url}) | {date} | [Скачать GL{suffix}]({gl}) | [Скачать AM{suffix}]({am}) |")
+                  sections.append(f"<details>\n<summary><strong>{title} · {label}</strong> — {date}</summary>\n\n"+notes(r["body"],label)+f"\n\n[Открыть выпуск]({url})\n\n</details>")
+              text = block(text,"DOWNLOADS","\n".join(rows),r"^\| Канал \| Для большинства устройств \| Для OriginOS \|\n\|[^\n]*\n\| \[Releases [^\n]*\n\| \[Test [^\n]*")
+              if "<!-- VOLNA:NEWS -->" not in text:
+                  text = text.replace("Чтобы сделать голос заметнее, откройте эквалайзер", "## Как настроить эквалайзер\n\nЕсли в вашей версии есть эквалайзер, откройте его",1)
+              return block(text,"NEWS","\n\n".join(sections),r"^## В тестовой версии 1\.13\.0\n\nВ \[Test1\][^\n]*")
+          
+          def main():
+              source = api("/contents/README.md?ref=main")
+              old = base64.b64decode(source["content"]).decode()
+              new = render(old.replace("\r\n","\n"),collect())
+              if old == new:
+                  print("README уже актуален")
+                  return
+              api("/contents/README.md", {"branch":"main","sha":source["sha"],
+                  "message":"Volna · обновлены ссылки и описания версий",
+                  "content":base64.b64encode(new.encode()).decode()})
+              print("README обновлён")
+          
+          if __name__=="__main__":
+              main()
+          PYTHON
