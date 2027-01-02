@@ -15,7 +15,7 @@
 | Канал | Дата · МСК | Для большинства устройств | Для OriginOS |
 | --- | --- | --- | --- |
 | [Releases · 1.12.4](https://github.com/oimmbot-coder/volna-releases/releases/tag/v1.12.4) | 01.01.2027 | [Скачать GL](https://github.com/oimmbot-coder/volna-releases/releases/download/v1.12.4/Volna-GL-1.12.4.apk) | [Скачать AM](https://github.com/oimmbot-coder/volna-releases/releases/download/v1.12.4/Volna-AM-1.12.4.apk) |
-| [Test · 1.13.0 Test1](https://github.com/oimmbot-coder/volna-releases/releases/tag/v1.13.0-test.1) | 02.01.2027 | [Скачать GL Test](https://github.com/oimmbot-coder/volna-releases/releases/download/v1.13.0-test.1/Volna-GL-1.13.0-Test1.apk) | [Скачать AM Test](https://github.com/oimmbot-coder/volna-releases/releases/download/v1.13.0-test.1/Volna-AM-1.13.0-Test1.apk) |
+| [Test · 1.13.0 Test2](https://github.com/oimmbot-coder/volna-releases/releases/tag/v1.13.0-test.2) | 02.01.2027 | [Скачать GL Test](https://github.com/oimmbot-coder/volna-releases/releases/download/v1.13.0-test.2/Volna-GL-1.13.0-Test2.apk) | [Скачать AM Test](https://github.com/oimmbot-coder/volna-releases/releases/download/v1.13.0-test.2/Volna-AM-1.13.0-Test2.apk) |
 
 <!-- /VOLNA:DOWNLOADS -->
 
@@ -71,34 +71,31 @@
 </details>
 
 <details>
-<summary><strong>🟠 Тестовая версия · 1.13.0 Test1</strong> — 02.01.2027</summary>
+<summary><strong>🟠 Тестовая версия · 1.13.0 Test2</strong> — 02.01.2027</summary>
 
-Добавили новый эквалайзер, эффекты и профили AutoEQ.  
+Доработали экран эквалайзера и добавили сохранение и экспорт профилей.  
   
 ⚠️ Тестовая версия  
 Возможны ошибки. Если что-то работает не так, сообщите нам.  
   
-🎚 Новый эквалайзер  
-- Появились вкладки «Полосы», «Тембр», «Эффекты» и «Кривая».  
-- Доступно от 5 до 32 полос, включая 20 и 40 Гц.  
-- Добавлены точный ввод значений, отмена и возврат изменений.  
-- Можно сравнивать настройки A/B и слушать звук без обработки, удерживая кнопку.  
+🎚 Эквалайзер  
+- Верхняя панель учитывает строку состояния и вырез камеры.  
+- Полосы получили больше места, листайте их по горизонтали.  
+- Для точного ввода нажмите на число над полосой.  
+- При сбросе сохраняются количество полос и выбранные частоты.  
+- Сравнение A/B переключается плавнее.  
+- Добавлена кнопка возврата из пресетов.  
   
-🎧 Обработка звука  
-- Можно настроить ширину стерео, смешивание каналов в наушниках и компенсацию тихих фрагментов.  
-- Появились раздельное усиление каналов, автопредусиление и лимитер.  
-- Добавлены компрессор и выравнивание громкости.  
+💾 Профили  
+- Профиль можно сохранить в Volna JSON.  
+- Доступен экспорт в AutoEQ ParametricEQ и GraphicEQ.  
+- После сохранения файлом можно поделиться.  
   
-💾 Профили и пресеты  
-- Доступен поиск профилей AutoEQ.  
-- Настройки можно привязать к устройству.  
-- Можно сохранять собственные пресеты.  
-  
-🎨 Значки  
-- «Неон» стал основным значком.  
-- «Закат» и «Комета» перенесены в тестовый набор.
+✨ Интерфейс  
+- Мини-плеер плавает поверх настроек.  
+- Между кнопками и группами увеличены отступы.
 
-[Открыть выпуск](https://github.com/oimmbot-coder/volna-releases/releases/tag/v1.13.0-test.1)
+[Открыть выпуск](https://github.com/oimmbot-coder/volna-releases/releases/tag/v1.13.0-test.2)
 
 </details>
 
